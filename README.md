@@ -81,6 +81,14 @@ search update, and one study reconstructed from its abstract that is flagged
 reports publishes a single 2×2 table for two kits of the same platform evaluated on the same
 specimens; it is entered once, as a combined entry, not as two brands.
 
+**Study labels.** Four surnames were mistranscribed in the extraction workbook and are corrected
+in `norm_autor()` (`01_prep_datos.R`) when the study label is built, so that figures and tables
+match the manuscript's reference list: Bao 2026 (entered as Lin), Regnath 2014 (as Regth),
+Gómez-Camarasa 2014 and Dey 2012 (as Kanti Dey). In two rows the `author` field already carries the
+publication year and the `year` column disagrees with it (Gómez-Camarasa, 2014 vs 2013; Giltner,
+2013 vs 2012); the year in `author` is the published one, so the label keeps it instead of
+appending `year`. The workbook itself is left unmodified.
+
 **QUADAS-2 harmonisation.** The extraction workbook rated the same sampling design inconsistently
 across studies. `01_prep_datos.R` applies a single rule: non-consecutive, non-random sampling
 (`preselected = 1`) is rated **high risk** in the patient-selection domain, which QUADAS-2 is

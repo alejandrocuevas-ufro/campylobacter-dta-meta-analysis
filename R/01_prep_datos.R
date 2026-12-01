@@ -42,10 +42,25 @@ standardise_schema <- function(x) {
   x
 }
 
+# Apellidos mal transcritos en el libro de extracción. Se corrigen al construir la
+# etiqueta del estudio para que las figuras y las tablas coincidan con la
+# bibliografía del manuscrito; el libro original no se modifica.
+norm_autor <- function(x) {
+  x <- as.character(x)
+  x <- str_replace(x, "^Lin(?![\\w-])",        "Bao")
+  x <- str_replace(x, "^Regth(?![\\w-])",      "Regnath")
+  x <- str_replace(x, "^G\u00f3mez(?![\\w-])",     "G\u00f3mez-Camarasa")
+  x <- str_replace(x, "^Kanti Dey(?![\\w-])",  "Dey")
+  x
+}
+
 make_study_id <- function(author, year, record_id) {
-  base <- str_squish(str_remove(as.character(author), "\\s*\\([^)]*\\)\\s*$"))
-  yr <- as.character(year)
-  has_year <- !is.na(yr) & str_detect(base, paste0("\\b", yr, "\\b"))
+  base <- norm_autor(str_squish(str_remove(as.character(author), "\\s*\\([^)]*\\)\\s*$")))
+  # Dos entradas traen el año en el campo `author` y un año distinto en `year`
+  # (Gómez-Camarasa: 2014 frente a 2013; Giltner: 2013 frente a 2012). El año del
+  # campo `author` es el de la publicación, de modo que si `base` ya contiene un
+  # año no se añade el de `year`: antes se obtenían etiquetas con el año repetido.
+  has_year <- str_detect(base, "\\b(19|20)\\d{2}\\b")
   out <- ifelse(has_year | is.na(year), base, paste(base, year))
   bad <- is.na(base) | base == "" | is.na(out) | out == "NA"
   out[bad] <- paste0("row_", record_id[bad]); out
