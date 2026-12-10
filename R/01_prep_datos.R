@@ -133,7 +133,9 @@ datos_raw <- data.frame(read_excel(DATA_FILE, sheet = "MetaDTA"), check.names = 
 #    resumen, QUADAS-2 no evaluable) y no entra en la síntesis principal.
 # ------------------------------------------------------------------
 datos_raw <- datos_raw[!grepl("Zaghloul", datos_raw$author), , drop = FALSE]
-PATCH_FILE <- "patch_datos.csv"
+PATCH_FILE <- c(file.path("data", "patch_datos.csv"), file.path(dirname(DATA_FILE), "patch_datos.csv"), "patch_datos.csv")
+PATCH_FILE <- PATCH_FILE[file.exists(PATCH_FILE)][1]
+if (is.na(PATCH_FILE)) stop("No se encontró patch_datos.csv (capa de correcciones); debe estar en data/.")
 if (file.exists(PATCH_FILE)) {
   # locale "C" en este entorno: leer sin fileEncoding y marcar UTF-8 a mano
   pt <- read.csv(PATCH_FILE, stringsAsFactors = FALSE, check.names = FALSE)

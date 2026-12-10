@@ -32,7 +32,8 @@ R/
   04_bayesiano_jags.R      Bayesian bivariate binomial-normal model (Chu & Cole) in JAGS
   05_subgrupos_marca.R     brand-level subgroups, brand-effect test, study characteristics table
   06_bayes_priors.R        prior sensitivity (three specifications)
-run_all.sh                 runs the seven scripts in order
+  08_grade_dta.R           GRADE-DTA certainty: inputs, restricted analyses, absolute effects, ratings
+run_all.sh                 runs the eight scripts in order
 sessionInfo.txt            R, JAGS and package versions used for the published run
 ```
 
@@ -79,7 +80,11 @@ declared reference standard, two entries added from the same study, the two repo
 search update, and one study reconstructed from its abstract that is flagged
 `solo_sensibilidad = 1` and therefore enters only the sensitivity analysis. One of the added
 reports publishes a single 2×2 table for two kits of the same platform evaluated on the same
-specimens; it is entered once, as a combined entry, not as two brands.
+specimens; it is entered once, as a combined entry, not as two brands. `01_prep_datos.R` reads the
+file from `data/` and stops if it is missing. Up to v1.0.0 the script looked for it in the
+repository root and, not finding it there, carried on silently without the corrections, so
+`run_all.sh` returned k = 10, 10, 5 and 4 instead of the published 11, 11, 6 and 4; this is fixed
+in v1.1.0.
 
 **Study labels.** Four surnames were mistranscribed in the extraction workbook and are corrected
 in `norm_autor()` (`01_prep_datos.R`) when the study label is built, so that figures and tables
@@ -110,10 +115,21 @@ control applied within each comparison. Moderators that induce the same partitio
 grouped and a single representative is reported; the grouping is in the `grupo_colineal` column and
 the size of each correction family in `n_familia_BH`.
 
+**Certainty of evidence (GRADE-DTA).** As declared in the PROSPERO record, `08_grade_dta.R` rates
+sensitivity and specificity separately for each comparison, starting at high. Risk of bias uses the
+QUADAS-2 ratings and three restricted refits (without high-risk entries, prospective design only,
+low-risk reference standard only); indirectness uses the applicability ratings; inconsistency uses
+the marginal Zhou & Dendukuri I² and the 95% prediction interval; imprecision follows GRADE
+guidance 37 (partially contextualised) against decision thresholds of 0.80 for sensitivity and
+0.90 for specificity, with 0.95 for specificity as an alternative; publication bias uses the Deeks
+test where k ≥ 10. The rules are coded at the top of the script, and absolute effects are given per
+1000 patients tested at prevalences of 2%, 5% and 10%.
+
 ## Citation
 
 See `CITATION.cff`. Cite the concept DOI 10.5281/zenodo.23921980, which resolves to the latest
-archived version; use 10.5281/zenodo.23921981 to cite release v1.0.0 specifically.
+archived version. Each release also has a version DOI of its own, listed on the Zenodo record
+(v1.0.0: 10.5281/zenodo.23921981).
 
 ## License
 
